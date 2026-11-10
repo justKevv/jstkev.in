@@ -45,5 +45,18 @@ import shenyangLogo from '../assets/logos/shenyang-aerospace-university.png';
 </MainLayout>
 
 <script>
+    import { FallingLeaves } from 'falling-leaves';
     import '../scripts/torii-artwork.js';
+
+    const artwork = document.querySelector('[data-torii-artwork]');
+    if (artwork instanceof HTMLElement) {
+        new FallingLeaves({
+            container: artwork,
+            shapes: ['ginkgo'],
+            count: 31,
+            wind: 0.9,
+            speed: 0.7,
+            size: 13,
+        });
+    }
 </script>
