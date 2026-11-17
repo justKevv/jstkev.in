@@ -115,8 +115,98 @@ const projectSchema = {
       />
     )}
 
-    <article class="prose prose-sm max-w-none **:text-[15px] **:leading-relaxed">
+    <article class="project-content prose prose-sm max-w-none">
       <Content />
     </article>
   </section>
 </MainLayout>
+
+<style>
+  .project-content :global(p),
+  .project-content :global(li) {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .project-content :global(h1),
+  .project-content :global(h2),
+  .project-content :global(h3),
+  .project-content :global(h4),
+  .project-content :global(h5),
+  .project-content :global(h6) {
+    color: #18181b;
+    line-height: 1.25;
+  }
+
+  .project-content :global(h1) {
+    margin-block: 2.5rem 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .project-content :global(h2) {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    margin-block: 2.25rem 0.9rem;
+    padding: 0 0.08em 0.12em;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .project-content :global(h2)::after {
+    position: absolute;
+    z-index: -1;
+    right: -0.08em;
+    bottom: 0.08em;
+    left: -0.08em;
+    height: 0.32em;
+    border-radius: 48% 12% 38% 20%;
+    background: rgb(116 28 28 / 20%);
+    content: "";
+    transform: rotate(-0.8deg);
+  }
+
+  .project-content :global(h3) {
+    position: relative;
+    padding-left: 0.75rem;
+    margin-block: 1.8rem 0.7rem;
+    font-size: 1.3rem;
+    font-weight: 650;
+  }
+
+  .project-content :global(h3)::before {
+    position: absolute;
+    top: 0.18em;
+    bottom: 0.18em;
+    left: 0;
+    width: 0.22rem;
+    border-radius: 9999px;
+    background: #741c1c;
+    content: "";
+    transform: rotate(3deg);
+  }
+
+  .project-content :global(h4) {
+    margin-block: 1.5rem 0.6rem;
+    font-size: 1.125rem;
+    font-weight: 650;
+    color: #3f3f46;
+  }
+
+  .project-content :global(h5) {
+    margin-block: 1.25rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .project-content :global(h6) {
+    margin-block: 1rem 0.5rem;
+    color: #52525b;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>
