@@ -9,3 +9,22 @@
     --font-family-yrdzst: var(--font-yrdzst);
     --font-family-cause: var(--font-cause);
 }
+
+.brush-title {
+    isolation: isolate;
+    padding-inline: 0.08em;
+    padding-bottom: 0.12em;
+}
+
+.brush-title::after {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    bottom: 0.08em;
+    left: 0;
+    height: 0.32em;
+    border-radius: 48% 12% 38% 20%;
+    background: rgb(116 28 28 / 20%);
+    content: "";
+    transform: rotate(-0.8deg);
+}
