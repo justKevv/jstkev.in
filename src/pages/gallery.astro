@@ -149,11 +149,14 @@ export const prerender = false;
 
   <dialog
     id="lightbox"
+    aria-label="Media viewer"
+    closedby="any"
     class="m-auto max-h-[90vh] max-w-[90vw] overflow-visible bg-transparent p-0 backdrop:bg-black/80"
   >
     <button
       type="button"
-      data-lightbox-close
+      command="close"
+      commandfor="lightbox"
       class="absolute -top-10 right-0 text-2xl leading-none text-white"
       aria-label="Close"
     >
@@ -322,13 +325,15 @@ export const prerender = false;
       });
     });
   
-  dialog
-    .querySelector("[data-lightbox-close]")!
-    .addEventListener("click", () => dialog.close());
-  
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) dialog.close();
-  });
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e: PointerEvent) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    dialog.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+  }
   
   dialog.addEventListener("close", () => {
     content.replaceChildren();

@@ -25,5 +25,5 @@ function dateSortKey(date: string): number {
 }
 
 export function sortProjects(projects: Project[]): Project[] {
-  return [...projects].sort((a, b) => dateSortKey(b.data.date) - dateSortKey(a.data.date));
+  return projects.toSorted((a, b) => dateSortKey(b.data.date) - dateSortKey(a.data.date));
 }
