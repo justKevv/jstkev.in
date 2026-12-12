@@ -1,14 +1,10 @@
----
-import { Image } from "astro:assets";
----
-
 <header class="sticky top-0 w-full h-fit z-999 bg-[linear-gradient(to_bottom,#fff_66%,transparent)]">
   <nav class="flex justify-center items-center gap-10 py-8 px-10">
     <a href="/projects" class="font-family-cause">projects</a>
 
     <a id="logo-switch" href="/" data-astro-prefetch aria-label="Home"
        class="relative inline-flex size-8 select-none items-center justify-center">
-      <span id="logo-text"
+      <span id="logo-text" style="visibility: hidden"
         class="absolute inset-0 flex items-center justify-center font-family-yrdzst text-[37px] leading-none opacity-100 transition-opacity ease-in-out">文</span>
 
       <video id="logo-out-video" src="/icons/wen-out.webm" muted playsinline preload="auto"
@@ -28,9 +24,18 @@ import { Image } from "astro:assets";
   const outVideo = document.querySelector("#logo-out-video");
   const loopVideo = document.querySelector("#logo-video");
 
-  const HOVER_DELAY = 2500;
+  // Keep the intended typeface; reveal the mark as soon as its glyph is ready.
+  if (text && "fonts" in document) {
+    document.fonts.load(getComputedStyle(text).font, text.textContent || "文").then((faces) => {
+      if (faces.length) text.style.visibility = "visible";
+    });
+  }
+
   const SWAP_MS = 1000;  // 0 = hard swap
   const RESET_MS = 1000;
+  const MIN_IDLE_MS = 20000;
+  const MAX_IDLE_MS = 35000;
+  const randomBetween = (min, max) => Math.random() * (max - min) + min;
 
   const fade = (el, opacity, ms) => {
     el.style.transitionDuration = `${ms}ms`;
@@ -48,12 +53,11 @@ import { Image } from "astro:assets";
   };
 
   let phase = "text"; // "text" | "out" | "loop"
-  let isHovering = false;
-  let hoverTimer;
+  let idleTimer;
   let loopEndTimer;
 
   const goText = () => {
-    clearTimeout(hoverTimer);
+    clearTimeout(idleTimer);
     clearTimeout(loopEndTimer);
     phase = "text";
     fade(text, 1, RESET_MS);
@@ -66,54 +70,46 @@ import { Image } from "astro:assets";
         loopVideo.pause();
       }
     }, RESET_MS);
+    idleTimer = setTimeout(startOut, RESET_MS + randomBetween(MIN_IDLE_MS, MAX_IDLE_MS));
   };
 
   const startOut = async () => {
-    await playFromStart(outVideo);
-    if (!isHovering) { outVideo.pause(); return; }
+    if (phase !== "text") return;
+    try {
+      await playFromStart(outVideo);
+    } catch {
+      idleTimer = setTimeout(startOut, randomBetween(MIN_IDLE_MS, MAX_IDLE_MS));
+      return;
+    }
     phase = "out";
     fade(text, 0, SWAP_MS);
     fade(outVideo, 1, SWAP_MS);
   };
 
   const startLoop = async () => {
-    await playFromStart(loopVideo);
+    try {
+      await playFromStart(loopVideo);
+    } catch {
+      goText();
+      return;
+    }
     phase = "loop";
     // Swap in the same frame: no opacity dip
     fade(loopVideo, 1, 0);
     fade(outVideo, 0, 0);
+    const cycles = Math.floor(randomBetween(1, 3));
+    loopEndTimer = setTimeout(goText, loopVideo.duration * cycles * 1000);
   };
 
-  // Out finished -> loop if still hovering, otherwise back to text
+  // The exit animation transitions into a few random cycles of the idle loop.
   outVideo?.addEventListener("ended", () => {
     if (phase !== "out") return;
-    isHovering ? startLoop() : goText();
+    startLoop();
   });
-
-  // When leaving during the loop, finish the current cycle using real remaining time
-  const finishLoopCycle = () => {
-    const remaining = (loopVideo.duration - loopVideo.currentTime) * 1000;
-    loopEndTimer = setTimeout(() => (isHovering ? undefined : goText()), Math.max(remaining, 0));
-  };
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (logo && text && outVideo && loopVideo && !reduceMotion) {
-    logo.addEventListener("pointerenter", (e) => {
-      if (e.pointerType !== "mouse") return;
-      isHovering = true;
-      clearTimeout(loopEndTimer);
-      if (phase !== "text") return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(startOut, HOVER_DELAY);
-    });
-
-    logo.addEventListener("pointerleave", (e) => {
-      if (e.pointerType !== "mouse") return;
-      isHovering = false;
-      clearTimeout(hoverTimer);
-      if (phase === "loop") finishLoopCycle();
-      // phase "out": the "ended" handler sees isHovering === false and calls goText()
-    });
+    idleTimer = setTimeout(startOut, randomBetween(15000, 30000));
   }
 </script>
