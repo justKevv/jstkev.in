@@ -9,9 +9,10 @@ const QUERY = `
         ... on PullRequest {
           title
           url
+          mergedAt
           additions
           deletions
-          repository { nameWithOwner }
+          repository { nameWithOwner visibility }
         }
       }
     }
@@ -65,7 +66,8 @@ export async function fetchGithubData(secret?: string): Promise<GithubData> {
     if (errors) throw new Error(JSON.stringify(errors));
 
     const prs: PR[] = data.search.nodes
-      .filter((n: any) => n?.repository && !EXCLUDED.includes(n.repository.nameWithOwner))
+      .filter((n: any) => n?.repository?.visibility === 'PUBLIC' && !EXCLUDED.includes(n.repository.nameWithOwner))
+      .sort((a: any, b: any) => (b.mergedAt ?? '').localeCompare(a.mergedAt ?? ''))
       .map((n: any) => ({
         repo: n.repository.nameWithOwner,
         title: n.title,
