@@ -1,5 +1,9 @@
-<header class="sticky top-0 w-full h-fit z-999 bg-[linear-gradient(to_bottom,#fff_66%,transparent)]">
-  <nav class="flex justify-center items-center gap-10 py-8 px-10">
+<header class="sticky top-0 z-999 h-fit w-full">
+  <div
+    aria-hidden="true"
+    class="navbar-texture pointer-events-none absolute inset-0 mx-auto max-w-160 bg-white mask-luminance mask-size-[100%_100%] mask-no-repeat [-webkit-mask-source-type:luminance] [-webkit-mask-size:100%_100%] [-webkit-mask-repeat:no-repeat]"
+  ></div>
+  <nav class="relative flex justify-center items-center gap-10 py-8 px-10">
     <a href="/projects" class="font-family-cause">projects</a>
 
     <a id="logo-switch" href="/" data-astro-prefetch aria-label="Home"
@@ -17,6 +21,14 @@
     <a href="/gallery" class="font-family-cause">gallery</a>
   </nav>
 </header>
+
+<style>
+  .navbar-texture {
+    -webkit-mask-image: url('/navbarcolor.webp');
+    mask-image: url('/navbarcolor.webp');
+    mask-image: image-set(url('/navbarcolor.webp') 1x, url('/navbarcolor@2x.webp') 2x);
+  }
+</style>
 
 <script>
   const logo = document.querySelector("#logo-switch");
