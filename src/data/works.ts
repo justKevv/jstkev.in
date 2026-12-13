@@ -1,5 +1,6 @@
 import type { ImageMetadata } from "astro";
 import type { WorkItem } from "../types/work";
+import sentryCover from "../assets/projects/sentry.png";
 
 const workImages = import.meta.glob<{ default: ImageMetadata }>(
   "../assets/works/*/*.{avif,gif,jpeg,jpg,png,webp}",
@@ -16,7 +17,7 @@ function imagesForWork(id: string): ImageMetadata[] {
     throw new Error(`Work "${id}" has ${images.length} images; the gallery supports up to 3.`);
   }
 
-  return images;
+  return !images.length && id === "dicoding-asah-capstone" ? [sentryCover] : images;
 }
 
 const workDetails: Omit<WorkItem, "images">[] = [
@@ -33,9 +34,9 @@ const workDetails: Omit<WorkItem, "images">[] = [
       "framer-motion",
     ],
     type: "freelance",
-    date: "oct 2025 - mar 2026",
+    date: "oct 2025 - dec 2026",
     location: "indonesia",
-    highlights: "Built a multi-page school profile website with Next.js 15 and Sanity CMS, translating Figma designs into pixel-accurate, responsive components and implementing scroll-driven parallax animations, smooth scrolling, and custom spring physics.",
+    highlights: "Building a multilingual website for Sekolah Alam Indonesia with TanStack Start, React, and Sanity CMS. Focused on an immersive GSAP parallax experience with scroll-triggered animations, pinned sections, and interactive pages for the school’s programs, curriculum, and community.",
   },
   {
     id: "hospital-nursing-workload",
