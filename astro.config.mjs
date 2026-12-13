@@ -15,7 +15,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   adapter: cloudflare({
-    prerenderEnvironment: 'node',
+    imageService: { build: 'compile', runtime: 'cloudflare-binding' },
   }),
   env: {
     schema: {

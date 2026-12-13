@@ -59,7 +59,7 @@ const isRemoteUrl = typeof logo === "string";
         {isRemoteUrl ? (
             <img src={logo as string} alt="" loading="eager" class="hover-logo-icon" />
         ) : (
-            <Image src={logo as ImageMetadata} width={72} alt="" loading="eager" class="hover-logo-icon" />
+            <Image src={logo as ImageMetadata} width={72} quality={82} alt="" loading="eager" class="hover-logo-icon" />
         )}
     </span>
 </span>

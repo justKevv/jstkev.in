@@ -93,6 +93,10 @@ const stackDelays = [
         {image ? (
           <Image
             src={image}
+            width={Math.min(image.width, 480)}
+            widths={[360, 480, 720, 960]}
+            sizes="(min-width: 56rem) 22rem, (min-width: 48rem) calc(50vw - 6rem), (min-width: 40rem) calc(50vw - 5rem), calc(100vw - 4.5rem)"
+            quality={82}
             alt={`${name} project preview`}
             class="relative z-10 aspect-video w-full bg-neutral-100 object-cover"
             loading={loading}
