@@ -25,18 +25,18 @@ const FADE_IN = 0.4 // was 1.0; raise it back if you prefer the slower reveal
 const RIPPLES = 3
 const HIT_THRESHOLD = 0.18
 
-// Camera constants from the Three version, kept so the parallax matches.
+// Perspective and pointer-driven travel for the final artwork pass.
 const CAM_Z = 5
 const FOV = 35 * Math.PI / 180
 const ASPECT = 16 / 9
-const MAX_YAW = 0.6 * Math.PI / 180
-const MAX_PITCH = 0.35 * Math.PI / 180
-const DEADZONE = 0.10
+const MAX_YAW = 2.4 * Math.PI / 180
+const MAX_PITCH = 1.6 * Math.PI / 180
+const DEADZONE = 0.04
 const STIFFNESS = 55
 const DAMPING = 12
 
 // Final pass: replaces the Three plane + perspective camera.
-// The 0.6deg tilt is tiny, so it's a UV shift instead of a real rotation.
+// Pan the sampled artwork to approximate the perspective camera movement.
 // Also does the linear -> sRGB encode that Three's outputColorSpace did.
 const outputFragmentShader = /* glsl */ `
   uniform sampler2D uTex;
@@ -302,9 +302,7 @@ function mountArtwork() {
       springY.pos = springTarget.y
       springY.vel = 0
     }
-    // Camera yaw/pitch of a few tenths of a degree at distance CAM_Z shifts
-    // the view across the plane by CAM_Z * tan(angle). Flip a sign here if the
-    // motion feels reversed compared to the Three version.
+    // At distance CAM_Z the camera angle shifts the visible region by CAM_Z * tan(angle).
     centerU = 0.5 + (CAM_Z * Math.tan(springX.pos * MAX_YAW)) / planeW
     centerV = 0.5 + (CAM_Z * Math.tan(springY.pos * MAX_PITCH)) / planeH
   }
