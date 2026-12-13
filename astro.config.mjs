@@ -8,6 +8,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 import cloudflare from '@astrojs/cloudflare'
+import { fetchGithubData } from './src/lib/github-data.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -51,5 +52,19 @@ export default defineConfig({
       }]
     },
   }],
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    {
+      name: 'github-build-data',
+      hooks: {
+        'astro:config:setup': async ({ command, updateConfig }) => {
+          // Cloudflare CI build secrets are available here, outside workerd.
+          const token = command === 'build' ? process.env.GITHUB_TOKEN : undefined;
+          const data = token ? await fetchGithubData(token) : null;
+          updateConfig({ vite: { define: { __GITHUB_BUILD_DATA__: JSON.stringify(data) } } });
+        },
+      },
+    },
+    mdx(),
+    sitemap(),
+  ],
 });
