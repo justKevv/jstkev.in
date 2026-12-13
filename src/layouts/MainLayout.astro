@@ -31,6 +31,14 @@ const { title, description, image, type, noindex, isPinnedFooter = false, jsonLd
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width" />
+        <link
+            rel="preload"
+            as="image"
+            type="image/webp"
+            imagesrcset="/navbarcolor.webp 1x, /navbarcolor@2x.webp 2x"
+            crossorigin="anonymous"
+            fetchpriority="high"
+        />
         <link rel="icon" type="image/png" sizes="128x128" href="/文.png" />
         <meta name="generator" content={Astro.generator} />
         <script defer is:inline src="https://cloud.umami.is/script.js" data-website-id="67a8fb86-ca7a-40ad-9d0a-828e794826cc"></script>
