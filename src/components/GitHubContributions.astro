@@ -1,5 +1,6 @@
 ---
 import { getGithubData } from '../lib/github';
+
 const { days, total } = await getGithubData();
 
 const LEVEL_CLASSES = [
@@ -10,30 +11,45 @@ const LEVEL_CLASSES = [
   'bg-[#741C1C]',
 ];
 
-// Pad so the first column lines up with Sunday
-const pad = days.length ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0;
+const dateAtUtc = (day: string) => new Date(`${day}T00:00:00Z`);
+const pad = days.length ? dateAtUtc(days[0].date).getUTCDay() : 0;
+const weekCount = Math.ceil((pad + days.length) / 7);
+const monthFormat = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
+const monthLabels = days
+  .map((day, index) => ({ date: day.date, column: Math.floor((pad + index) / 7) + 1 }))
+  .filter((day, index) => index === 0 || day.date.slice(0, 7) !== days[index - 1].date.slice(0, 7))
+  .filter((day, index) => index % 3 === 0 && day.column <= weekCount - 4);
+const calendarColumns = 'grid grid-cols-[repeat(var(--weeks),minmax(0,1fr))] gap-x-[clamp(1px,0.3vw,2px)]';
+const totalLabel = new Intl.NumberFormat('en').format(total);
 ---
 
-<section class="mx-auto flex w-[calc(100%-5rem)] max-w-130 flex-col justify-center gap-4 py-12 font-family-cause sm:w-full" aria-label="GitHub contributions">
-  <div class="flex items-center justify-between text-xs text-neutral-500">
-    <span class="text-[13px]">GitHub</span>
-    <a href="https://github.com/justKevv" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-neutral-950">@justKevv</a>
+<section class="mx-auto flex w-[calc(100%-5rem)] max-w-130 flex-col gap-3 pb-8 font-family-cause sm:w-full" aria-labelledby="github-activity">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-neutral-600">
+    <h2 id="github-activity" class="text-[13px]">GitHub activity</h2>
+    <a href="https://github.com/justKevv" target="_blank" rel="noopener noreferrer" class="rounded-xs transition-colors hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#741c1c]">@justKevv</a>
   </div>
 
   {days.length > 0 ? (
     <>
-      <div class="grid grid-flow-col grid-rows-7 auto-cols-fr gap-[3px]" role="img" aria-label={`${total} GitHub contributions in the last year`}>
-        {Array.from({ length: pad }).map(() => <span class="aspect-square" />)}
-        {days.map((d) => (
-          <span
-            class={`aspect-square rounded-[2px] ${LEVEL_CLASSES[d.level]}`}
-            title={`${d.count} contribution${d.count === 1 ? '' : 's'} on ${d.date}`}
-          />
-        ))}
+      <div class="min-w-0 space-y-1.5" style={`--weeks:${weekCount}`}>
+        <div class:list={[calendarColumns, 'text-[10px] text-neutral-600']} aria-hidden="true">
+          {monthLabels.map(({ date, column }) => (
+            <span class="whitespace-nowrap" style={`grid-column:${column}/span 5`}>{monthFormat.format(dateAtUtc(date))}</span>
+          ))}
+        </div>
+        <div class:list={[calendarColumns, 'grid-flow-col grid-rows-7 gap-y-0.5']} role="img" aria-label={`${totalLabel} GitHub contributions in the last year`}>
+          {Array.from({ length: pad }).map(() => <span aria-hidden="true" />)}
+          {days.map((day) => (
+            <span
+              class:list={['h-[clamp(0.375rem,1.3vw,0.625rem)] min-w-0 rounded-[1.5px]', LEVEL_CLASSES[day.level]]}
+              title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${day.date}`}
+            />
+          ))}
+        </div>
       </div>
-      <p class="text-center text-xs text-neutral-500">{total} contributions in the last year</p>
+      <p class="text-center text-xs text-neutral-600">{totalLabel} contributions in the last year</p>
     </>
   ) : (
-    <p class="text-center text-xs text-neutral-500">Couldn't load contributions right now.</p>
+    <p class="text-center text-xs text-neutral-600">Couldn't load contributions right now.</p>
   )}
 </section>
