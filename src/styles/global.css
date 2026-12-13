@@ -1,10 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@theme {
-    --font-family-playfair: "Playfair Display", serif;
-}
-
 @theme inline {
     --font-family-yrdzst: var(--font-yrdzst);
     --font-family-cause: var(--font-cause);

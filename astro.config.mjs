@@ -34,7 +34,7 @@ export default defineConfig({
     cssVariable: "--font-yrdzst",
     options: {
       variants: [{
-        src: ['./src/assets/fonts/YRDZST.woff2'],
+        src: ['./src/assets/fonts/YRDZST-wen.woff2'],
         weight: 'normal',
         style: 'normal',
       }]
