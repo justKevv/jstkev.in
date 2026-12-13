@@ -11,7 +11,7 @@ const { name, nameStem, alias, photo, photoAlt } = Astro.props;
 const [firstName, ...remainingNames] = name.split(' ');
 const nameEnding = firstName.slice(nameStem.length);
 const [aliasPrefix, aliasSuffix] = alias.split(nameStem.toLowerCase());
-const slidingText = 'pointer-events-none absolute top-0 translate-y-[.4em] whitespace-nowrap text-[#741C1C] opacity-0 group-aria-expanded:translate-y-0 group-aria-expanded:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-200 motion-safe:ease-out';
+const slidingText = 'pointer-events-none absolute top-0 translate-y-[.4em] whitespace-nowrap text-black opacity-0 group-aria-expanded:translate-y-0 group-aria-expanded:opacity-100 motion-safe:transition-[translate,opacity] motion-safe:duration-200 motion-safe:ease-out';
 ---
 
 <div class="relative w-fit max-w-full" data-intro-name>
@@ -28,10 +28,10 @@ const slidingText = 'pointer-events-none absolute top-0 translate-y-[.4em] white
             aria-label={firstName}
             aria-expanded="false"
             aria-controls="intro-name-print"
-            class="group relative cursor-pointer rounded-xs aria-expanded:z-1001 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#741C1C]"
+            class="group relative cursor-pointer rounded-xs aria-expanded:z-1001 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
         >
             <span class="relative inline-block">
-                <span aria-hidden="true" class:list={[slidingText, 'end-full']}>{aliasPrefix}</span><span class="underline decoration-dotted decoration-neutral-400 underline-offset-[3px] group-hover:decoration-neutral-700 group-aria-expanded:no-underline">{nameStem}</span><span aria-hidden="true" class:list={[slidingText, 'start-full']}>{aliasSuffix}</span>
+                <span aria-hidden="true" class:list={[slidingText, 'inset-e-full']}>{aliasPrefix}</span><span class="underline decoration-dotted decoration-neutral-400 underline-offset-[3px] group-hover:decoration-neutral-700 group-aria-expanded:no-underline">{nameStem}</span><span aria-hidden="true" class:list={[slidingText, 'start-full']}>{aliasSuffix}</span>
             </span><span class="group-aria-expanded:opacity-0 motion-safe:transition-opacity motion-safe:duration-150">{nameEnding}</span>
         </button>{' '}{remainingNames.join(' ')}
     </h1>
