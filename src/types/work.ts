@@ -10,4 +10,5 @@ export interface WorkItem {
   location: string;
   highlights: string;
   images: ImageMetadata[];
+  video?: string;
 }

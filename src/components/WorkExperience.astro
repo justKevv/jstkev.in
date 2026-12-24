@@ -29,15 +29,30 @@ const companyName = (company: string) => company === '<undisclosed>' ? 'Undisclo
             <div class="shrink-0 basis-[var(--experience-width)] snap-center opacity-45 sm:opacity-[0.36] data-active:opacity-100 sm:data-active:opacity-100 motion-safe:transition-opacity motion-safe:duration-150 noscript:opacity-100 sm:noscript:opacity-100" data-reel-slide data-active={index === 0 ? '' : undefined} role="group" aria-roledescription="slide" aria-label={`${companyName(work.company)}, ${index + 1} of ${works.length}`}>
                 <div class:list={['grid aspect-video overflow-hidden rounded-md bg-neutral-100 @min-[40rem]/page:aspect-[2/1]', { 'grid-cols-[2fr_1fr] gap-1': work.images.length > 1, 'grid-rows-2': work.images.length === 3 }]}>
                     {work.images.map((image, imageIndex) => (
-                        <Image
-                            src={image}
-                            width={Math.min(image.width, 640)}
-                            widths={imageIndex === 0 ? [320, 480, 640, 960, 1040] : [160, 320, 480]}
-                            sizes={imageIndex === 0 ? '(min-width: 37.5rem) 32.5rem, calc(100vw - 5rem)' : '(min-width: 37.5rem) 11rem, calc((100vw - 5rem) / 3)'}
-                            quality={78}
-                            alt=""
-                            class:list={['h-full min-h-0 w-full object-cover', { 'row-span-2': imageIndex === 0 && work.images.length === 3 }]}
-                        />
+                        <div class:list={['relative min-h-0 min-w-0', { 'row-span-2': imageIndex === 0 && work.images.length === 3 }]}>
+                            <Image
+                                src={image}
+                                width={Math.min(image.width, 640)}
+                                widths={imageIndex === 0 ? [320, 480, 640, 960, 1040] : [160, 320, 480]}
+                                sizes={imageIndex === 0 ? '(min-width: 37.5rem) 32.5rem, calc(100vw - 5rem)' : '(min-width: 37.5rem) 11rem, calc((100vw - 5rem) / 3)'}
+                                quality={78}
+                                fetchpriority={index === 0 ? undefined : 'low'}
+                                alt=""
+                                class="h-full w-full object-cover"
+                            />
+                            {imageIndex === 0 && work.video && (
+                                <video
+                                    data-src={work.video}
+                                    width={image.width}
+                                    height={image.height}
+                                    preload="none"
+                                    loading="lazy"
+                                    muted loop playsinline
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0 data-playing:opacity-100"
+                                ></video>
+                            )}
+                        </div>
                     ))}
                 </div>
             </div>
@@ -71,6 +86,33 @@ const companyName = (company: string) => company === '<undisclosed>' ? 'Undisclo
         let active = 0;
         let wheelTimer: number | undefined;
         let settleTimer: number;
+
+        const videos = slides.map(slide => slide.querySelector('video'));
+        let inView = false;
+        const syncPlayback = () => {
+            const canPlay = inView && !document.hidden && !motionPreference.matches;
+            videos.forEach((video, index) => {
+                if (!video) return;
+                if (!canPlay || index !== active) {
+                    video.pause();
+                    video.removeAttribute('data-playing');
+                    return;
+                }
+                if (!video.src) video.src = video.dataset.src!;
+                video.play().then(() => {
+                    if (!video.paused) video.setAttribute('data-playing', '');
+                }).catch(() => {
+                    // Keep the still visible if playback is blocked or interrupted.
+                });
+            });
+        };
+
+        new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            syncPlayback();
+        }).observe(track);
+        document.addEventListener('visibilitychange', syncPlayback);
+        motionPreference.addEventListener('change', syncPlayback);
 
         const scrollLimit = () => track.scrollWidth - track.clientWidth;
         const slideStops = () => slides.map((slide) => {
@@ -106,6 +148,7 @@ const companyName = (company: string) => company === '<undisclosed>' ? 'Undisclo
             markers[index].setAttribute('aria-current', 'true');
             status.textContent = slides[index].getAttribute('aria-label');
             active = index;
+            syncPlayback();
         };
 
         const stopWheelScroll = () => {

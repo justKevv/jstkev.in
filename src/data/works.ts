@@ -1,9 +1,10 @@
 import type { ImageMetadata } from "astro";
 import type { WorkItem } from "../types/work";
+import schoolVideo from "../assets/works/sekolah-alam-indonesia/compressO-sekolah-alam.webm?url";
 import sentryCover from "../assets/projects/sentry.png";
 
 const workImages = import.meta.glob<{ default: ImageMetadata }>(
-  "../assets/works/*/*.{avif,gif,jpeg,jpg,png,webp}",
+  "../assets/works/*/*.{avif,jpeg,jpg,png,webp}",
   { eager: true },
 );
 
@@ -24,6 +25,7 @@ const workDetails: Omit<WorkItem, "images">[] = [
   {
     id: "sekolah-alam-indonesia",
     company: "sekolah alam indonesia",
+    video: schoolVideo,
     role: "full stack developer",
     stack: [
       "next.js",
