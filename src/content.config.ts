@@ -9,7 +9,9 @@ const projects = defineCollection({
 
     category: z.enum(['personal', 'academics']).default('personal'),
     image: image().optional(),
+    video: z.string().optional(),
     description: z.string(),
+    summary: z.string(),
     stack: z.array(z.string()),
     date: z.string(),
     github: z.string().optional(),
