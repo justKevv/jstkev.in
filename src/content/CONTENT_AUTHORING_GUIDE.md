@@ -38,6 +38,7 @@ const projects = defineCollection({
     category: z.enum(['personal', 'academics']).default('personal'),
     image: image().optional(),
     description: z.string(),
+    summary: z.string(),
     stack: z.array(z.string()),
     date: z.string(),
     github: z.string().optional(),
@@ -54,9 +55,10 @@ const projects = defineCollection({
 
 | `category` | ❌ | `'personal' \| 'academics'` | Defaults to `'personal'`. Must be exactly one of the two. |
 | `image` | ❌ | `ImageMetadata` | Relative path from this file: `../../assets/projects/your-image.png` |
-| `description` | ✅ | string | One sentence, plain text. Shown on index cards & meta tags. |
+| `description` | ✅ | string | One sentence, plain text. Shown on the project page and in its meta tags. |
+| `summary` | ✅ | string | Short, plain-text phrase that says what the project is. Shown on index cards. |
 | `stack` | ✅ | `string[]` | Keys from `src/data/stacks.ts` (see 2.3). |
-| `date` | ✅ | string | Free-form and quoted: `"Feb 2025"`, `"2024"`, `"Jan–Mar 2023"`, `"always ongoing"`. |
+| `date` | ✅ | string | Use a quoted completion or latest update month, for example `"nov ’26"`. The Projects page sorts newest first. |
 | `github` | ❌ | string (URL) | Full HTTPS GitHub repo URL. |
 | `live_link` | ❌ | string (URL) | Full HTTPS live demo URL. |
 
@@ -104,8 +106,9 @@ If you need a new technology, **add one entry to `stacks.ts` first**, then use i
 ---
 name: "Example Project"
 description: "A short one-line description of the project."
+summary: "A tool for organizing bookmarks"
 stack: ["astro", "typescript", "tailwindcss"]
-date: "2024"
+date: "nov ’26"
 github: "https://github.com/yourname/example-project"
 ---
 This is the project body. Write whatever you want here.
