@@ -6,6 +6,12 @@
     --font-family-cause: var(--font-cause);
 }
 
+.watercolor-mask {
+    -webkit-mask: url("/torii/watercolor-mask.webp") center / 100% 100% no-repeat;
+    mask: url("/torii/watercolor-mask.webp") center / 100% 100% no-repeat;
+}
+
+
 .brush-title {
     isolation: isolate;
     padding-inline: 0.08em;
