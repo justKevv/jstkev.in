@@ -8,6 +8,12 @@ const MONTH_PATTERN = /\b(january|jan|february|feb|march|mar|april|apr|may|june|
 // "always ongoing" sorts first, undated entries last, otherwise by the end date of the range.
 function dateSortKey(date: string): number {
   if (/ongoing/i.test(date)) return Infinity;
+  const shortDate = date.trim().match(/^([a-z]{3})\s+['’](\d{2})$/i);
+  if (shortDate) {
+    const month = MONTHS.indexOf(shortDate[1].toLowerCase());
+    if (month !== -1) return (2000 + Number(shortDate[2])) * 10_000 + (month + 1) * 100 + 31;
+  }
+
   const year = [...date.matchAll(/\b(\d{4})\b/g)].at(-1)?.[1];
   if (!year) return -Infinity;
 
